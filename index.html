@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inversión</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1118">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inversión">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#0b1118;color:#cfe;font-family:system-ui,sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;
+         padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#0b1118}
+  #config{display:none;padding:24px;max-width:560px;margin:auto}
+  #config input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;margin:12px 0;border-radius:8px;border:1px solid #345;background:#111a24;color:#fff}
+  #config button{padding:12px 18px;font-size:16px;border:0;border-radius:8px;background:#3fe0c5;color:#0b1118;font-weight:700}
+  small{color:#8aa}
+</style>
+</head>
+<body>
+<div id="config">
+  <h2>Inversión</h2>
+  <p>Pega el enlace de tu web de Apps Script (el que termina en <b>/exec</b>). Solo se guarda en este móvil.</p>
+  <input id="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+  <button id="ok">Guardar y abrir</button>
+  <p><small>Para cambiarlo más adelante, abre esta página con <b>#cambiar</b> al final de la dirección.</small></p>
+</div>
+<script>
+  // El enlace de la web NO está en este archivo (la página es pública): se guarda en el móvil.
+  var KEY = 'inv_exec_url';
+  if (location.hash === '#cambiar') { localStorage.removeItem(KEY); history.replaceState(null, '', location.pathname); }
+  var url = localStorage.getItem(KEY);
+  function abrir(u) {
+    var f = document.createElement('iframe');
+    f.src = u; f.title = 'Inversión';
+    f.setAttribute('allow', 'clipboard-write');
+    document.body.appendChild(f);
+  }
+  if (url) { abrir(url); }
+  else {
+    document.getElementById('config').style.display = 'block';
+    document.getElementById('ok').onclick = function () {
+      var u = document.getElementById('url').value.trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)) { alert('Ese enlace no parece el de tu web (/exec).'); return; }
+      localStorage.setItem(KEY, u);
+      document.getElementById('config').style.display = 'none';
+      abrir(u);
+    };
+  }
+</script>
+</body>
+</html>
