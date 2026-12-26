@@ -25,6 +25,9 @@
   #duda p{margin:0 0 12px}
   #duda button{padding:12px 16px;font-size:16px;border:0;border-radius:10px;background:#3fe0c5;color:#0b1118;font-weight:700;margin-right:8px}
   #duda #no{background:#2c4258;color:#fff}
+  #entra{display:none;position:fixed;inset:0;place-content:center;justify-items:center;gap:18px;text-decoration:none;color:#e6f0fa;font-size:17px;font-weight:600}
+  #entra img{width:84px;height:84px;border-radius:20px}
+  #entra span{padding:11px 20px;border-radius:12px;background:#3fe0c5;color:#0b1118}
 </style>
 </head>
 <body>
@@ -42,6 +45,7 @@
   <p>3. Abre tu web desde el icono nuevo.</p>
   <button id="ir">Abrir mi web ahora</button>
 </div>
+<a id="entra"><img src="icono2-192.png" alt=""><span>Abrir mi cartera</span></a>
 <div id="duda">
   <p><b>¿Se ve tu web aquí detrás?</b></p>
   <button id="si">Sí, se ve</button><button id="no">No, sale un error</button>
@@ -58,9 +62,20 @@
     history.replaceState(null, '', location.pathname + '?app=1');  // el icono abrirá la web directamente
   }
   document.getElementById('ir').onclick = function () { location.href = localStorage.getItem(KEY); };
+  // Abierto desde el icono: saltar a la web nada más cargar cerraba la ventana en Firefox para Android la primera vez (26/12/2026).
+  // Se espera a que la página esté pintada y a la vista, y queda un botón por si el salto no llega a hacerse.
+  function entrar(u) {
+    var b = document.getElementById('entra'), t, hecho;
+    b.href = u; b.style.display = 'grid';
+    function salta() { clearTimeout(t); if (!hecho && document.visibilityState === 'visible') t = setTimeout(function () { hecho = true; location.href = u; }, 700); }
+    var n = performance.getEntriesByType('navigation')[0];
+    if (n && n.type === 'back_forward') return;  // al volver atrás desde la web, solo el botón
+    if (document.readyState === 'complete') salta(); else window.addEventListener('load', salta);
+    document.addEventListener('visibilitychange', salta);
+  }
   function abrir(u) {
     if (localStorage.getItem(MODO) === 'directo') {
-      if (/[?&]app=1/.test(location.search)) { location.replace(u); return; }  // abierto desde el icono
+      if (/[?&]app=1/.test(location.search)) { entrar(u); return; }  // abierto desde el icono
       return listo();
     }
     var f = document.createElement('iframe');
